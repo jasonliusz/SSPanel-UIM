@@ -41,6 +41,17 @@ final class NodeController extends BaseController
             'version' => $this->convertVersionFormat(VERSION),
         ];
 
+        // For Shadowsocks 2022 nodes (sort=1), expose server_key at the top level for XrayR compatibility
+        if ($node->sort === 1 && is_array($data['custom_config'])) {
+            if (isset($data['custom_config']['server_key'])) {
+                $data['server_key'] = $data['custom_config']['server_key'];
+            }
+            // Also expose method if present in custom_config
+            if (isset($data['custom_config']['method'])) {
+                $data['method'] = $data['custom_config']['method'];
+            }
+        }
+
         return ResponseHelper::successWithDataEtag($request, $response, $data);
     }
 
